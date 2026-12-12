@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen an **MacWindow** werden in dieser Datei dokumentie
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
 und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.1.0] - 2026-12-12
+
+### Hinzugefügt
+- Neue Fenster-Layouts **Linke Hälfte** (1/2 links, volle Höhe) und **Rechte Hälfte** (1/2 rechts, volle Höhe) ohne Abstand und ohne Überlappung (insgesamt nun 12 Layouts im Profil).
+
 ## [1.0.0] - 2026-12-12
 
 ### Hinzugefügt

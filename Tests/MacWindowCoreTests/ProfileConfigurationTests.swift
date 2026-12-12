@@ -3,10 +3,36 @@ import XCTest
 @testable import MacWindowCore
 
 final class ProfileConfigurationTests: XCTestCase {
-    func testDefaultProfileContainsAllTenLayoutsEnabled() {
+    func testDefaultProfileContainsAllTwelveLayoutsEnabled() {
         let profile = ProfileConfiguration.defaultProfile
-        XCTAssertEqual(profile.items.count, 10)
+        XCTAssertEqual(profile.items.count, 12)
         XCTAssertEqual(profile.enabledLayouts, WindowLayout.defaultOrder)
+    }
+
+    func testLegacyTenLayoutProfileAutomaticallyMigratesNewLayouts() throws {
+        let legacyLayouts: [WindowLayout] = [
+            .leftThird, .centerThird, .rightThird,
+            .topLeft, .topRight, .bottomLeft, .bottomRight,
+            .fullScreen, .topHalf, .bottomHalf
+        ]
+        let legacyPayload = ["items": legacyLayouts.map { ["layout": $0.rawValue, "isEnabled": true] }]
+        let data = try JSONEncoder().encode(
+            ProfileConfiguration(items: legacyLayouts.map { ProfileItem(layout: $0, isEnabled: true) })
+        )
+        _ = legacyPayload
+
+        // Strip leftHalf and rightHalf from raw JSON to simulate a v1.0.0 saved profile.
+        let jsonObject = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        let rawItems = (jsonObject["items"] as! [[String: Any]]).filter {
+            let layout = $0["layout"] as? String
+            return layout != WindowLayout.leftHalf.rawValue && layout != WindowLayout.rightHalf.rawValue
+        }
+        let legacyData = try JSONSerialization.data(withJSONObject: ["items": rawItems])
+
+        let decoded = try JSONDecoder().decode(ProfileConfiguration.self, from: legacyData)
+        XCTAssertEqual(decoded.items.count, 12)
+        XCTAssertTrue(decoded.enabledLayouts.contains(.leftHalf))
+        XCTAssertTrue(decoded.enabledLayouts.contains(.rightHalf))
     }
 
     func testCannotDisableLastEnabledLayout() {

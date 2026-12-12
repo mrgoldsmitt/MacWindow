@@ -13,6 +13,8 @@ public enum WindowLayout: String, CaseIterable, Codable, Identifiable, Hashable,
     case fullScreen
     case topHalf
     case bottomHalf
+    case leftHalf
+    case rightHalf
 
     public var id: String { rawValue }
 
@@ -27,7 +29,9 @@ public enum WindowLayout: String, CaseIterable, Codable, Identifiable, Hashable,
         .bottomRight,
         .fullScreen,
         .topHalf,
-        .bottomHalf
+        .bottomHalf,
+        .leftHalf,
+        .rightHalf
     ]
 
     /// Full German display name used in menus and settings.
@@ -43,6 +47,8 @@ public enum WindowLayout: String, CaseIterable, Codable, Identifiable, Hashable,
         case .fullScreen: return "Ganzer Bildschirm"
         case .topHalf: return "Obere Hälfte"
         case .bottomHalf: return "Untere Hälfte"
+        case .leftHalf: return "Linke Hälfte"
+        case .rightHalf: return "Rechte Hälfte"
         }
     }
 
@@ -59,6 +65,8 @@ public enum WindowLayout: String, CaseIterable, Codable, Identifiable, Hashable,
         case .fullScreen: return "Vollbild"
         case .topHalf: return "Oben 1/2"
         case .bottomHalf: return "Unten 1/2"
+        case .leftHalf: return "Links 1/2"
+        case .rightHalf: return "Rechts 1/2"
         }
     }
 
@@ -75,6 +83,8 @@ public enum WindowLayout: String, CaseIterable, Codable, Identifiable, Hashable,
         case .fullScreen: return "Voller sichtbarer Bereich"
         case .topHalf: return "1/2 oben · volle Breite"
         case .bottomHalf: return "1/2 unten · volle Breite"
+        case .leftHalf: return "1/2 links · volle Höhe"
+        case .rightHalf: return "1/2 rechts · volle Höhe"
         }
     }
 
@@ -102,6 +112,10 @@ public enum WindowLayout: String, CaseIterable, Codable, Identifiable, Hashable,
             return CGRect(x: 0.0, y: 0.0, width: 1.0, height: 0.5)
         case .bottomHalf:
             return CGRect(x: 0.0, y: 0.5, width: 1.0, height: 0.5)
+        case .leftHalf:
+            return CGRect(x: 0.0, y: 0.0, width: 0.5, height: 1.0)
+        case .rightHalf:
+            return CGRect(x: 0.5, y: 0.0, width: 0.5, height: 1.0)
         }
     }
 }

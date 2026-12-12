@@ -18,8 +18,8 @@ public struct ChangelogEntry: Identifiable, Equatable, Sendable {
 public enum AppMetadata {
     public static let appName = "MacWindow"
     public static let bundleIdentifier = "work.mrgoldsmitt.MacWindow"
-    public static let version = "1.0.0"
-    public static let buildNumber = "1"
+    public static let version = "1.1.0"
+    public static let buildNumber = "2"
     public static let releaseDate = "2026-12-12"
 
     public static let authorName = "Sebastian Schmidt"
@@ -38,6 +38,14 @@ public enum AppMetadata {
     public static let copyrightNotice = "© 2026 Sebastian Schmidt (MrGoldsmitt)"
 
     public static let changelog: [ChangelogEntry] = [
+        ChangelogEntry(
+            version: "1.1.0",
+            date: "2026-12-12",
+            items: [
+                "Neue Layouts hinzugefügt: Linke Hälfte (1/2 links · volle Höhe) und Rechte Hälfte (1/2 rechts · volle Höhe).",
+                "Das Profil umfasst nun 12 nahtlos aneinander angrenzende Layouts (0 px Abstand, 0 px Überlappung)."
+            ]
+        ),
         ChangelogEntry(
             version: "1.0.0",
             date: "2026-12-12",

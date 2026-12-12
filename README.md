@@ -2,7 +2,7 @@
 
 Schlichtes, natives Fenster-Management für macOS in Swift — mit nahtlos aneinander angrenzenden Fenstern (ohne Abstand und ohne Überlappung) sowie genau einem konfigurierbaren Profil.
 
-**Version:** `1.0.0` · **Autor:** Sebastian Schmidt ([MrGoldsmitt](https://mrgoldsmitt.work)) · **Lizenz:** CC BY-NC 4.0
+**Version:** `1.1.0` · **Autor:** Sebastian Schmidt ([MrGoldsmitt](https://mrgoldsmitt.work)) · **Lizenz:** CC BY-NC 4.0
 
 ---
 
@@ -15,7 +15,7 @@ Schlichtes, natives Fenster-Management für macOS in Swift — mit nahtlos anein
 - **Keine Tastenkürzel, kein Ballast:** Bewusst minimalistisch gehalten — ein einziges Profil zum Aktivieren, Deaktivieren und Sortieren der Layouts.
 - **Multi-Monitor-fähig:** Exakte Koordinatenumrechnung zwischen AppKit- und macOS-Accessibility-Koordinaten sowie mehrstufige Größen-/Positionsanpassung für bildschirmübergreifendes Verschieben.
 
-## Die 10 verfügbaren Layouts
+## Die 12 verfügbaren Layouts
 
 1. **Linkes Drittel** — 1/3 links, volle Höhe
 2. **Mittleres Drittel** — 1/3 Mitte, volle Höhe
@@ -27,12 +27,14 @@ Schlichtes, natives Fenster-Management für macOS in Swift — mit nahtlos anein
 8. **Ganzer Bildschirm** — voller sichtbarer Bereich (ohne Menüleiste/Dock)
 9. **Obere Hälfte** — 1/2 oben, volle Breite
 10. **Untere Hälfte** — 1/2 unten, volle Breite
+11. **Linke Hälfte** — 1/2 links, volle Höhe
+12. **Rechte Hälfte** — 1/2 rechts, volle Höhe
 
 ---
 
 ## Installation (DMG)
 
-1. Lade die aktuelle `MacWindow-1.0.0.dmg` aus den [GitHub Releases](https://github.com/mrgoldsmitt/MacWindow/releases) herunter.
+1. Lade die aktuelle `MacWindow-1.1.0.dmg` aus den [GitHub Releases](https://github.com/mrgoldsmitt/MacWindow/releases) herunter.
 2. Öffne die `.dmg`-Datei und ziehe **MacWindow.app** in den Ordner **Programme** (`/Applications`).
 3. Starte **MacWindow** (beim ersten Start ggf. über Rechtsklick → *Öffnen*, falls macOS auf das unsignierte Ad-hoc-Build hinweist).
 4. Erteile einmalig die macOS-Berechtigung unter:
@@ -48,7 +50,7 @@ Voraussetzung: macOS 13+ und Xcode / Swift Command Line Tools (`swift` 5.9+).
 # Tests ausführen
 swift test
 
-# Native .app und .dmg erstellen (Ergebnis in build/MacWindow.app und dist/MacWindow-1.0.0.dmg)
+# Native .app und .dmg erstellen (Ergebnis in build/MacWindow.app und dist/MacWindow-1.1.0.dmg)
 ./scripts/build_dmg.sh
 ```
 
@@ -56,7 +58,7 @@ swift test
 
 ## Version & Changelog
 
-- Aktuelle Version: [`VERSION`](VERSION) (`1.0.0`)
+- Aktuelle Version: [`VERSION`](VERSION) (`1.1.0`)
 - Änderungshistorie: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Autor & Impressum

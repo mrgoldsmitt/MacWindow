@@ -139,6 +139,24 @@ final class LayoutGeometryTests: XCTestCase {
         }
     }
 
+    func testLeftAndRightHalvesTileScreenWithZeroGapAndZeroOverlap() {
+        for (name, metrics) in standardScreens {
+            let axVisible = LayoutGeometry.accessibilityVisibleFrame(on: metrics)
+            let left = LayoutGeometry.targetAccessibilityRect(for: .leftHalf, on: metrics)
+            let right = LayoutGeometry.targetAccessibilityRect(for: .rightHalf, on: metrics)
+
+            XCTAssertFalse(left.intersects(right), "\(name): leftHalf and rightHalf overlap")
+            XCTAssertEqual(left.minX, axVisible.minX, "\(name)")
+            XCTAssertEqual(left.maxX, right.minX, "\(name)")
+            XCTAssertEqual(right.maxX, axVisible.maxX, "\(name)")
+            XCTAssertEqual(left.minY, axVisible.minY, "\(name)")
+            XCTAssertEqual(left.maxY, axVisible.maxY, "\(name)")
+            XCTAssertEqual(right.minY, axVisible.minY, "\(name)")
+            XCTAssertEqual(right.maxY, axVisible.maxY, "\(name)")
+            XCTAssertEqual(left.width + right.width, axVisible.width, "\(name)")
+        }
+    }
+
     func testAppKitAccessibilityRoundTripForAllScreens() {
         for (name, metrics) in standardScreens {
             for layout in WindowLayout.allCases {

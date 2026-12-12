@@ -96,6 +96,10 @@ public enum LayoutGeometry {
             return CGRect(x: minX, y: minY, width: totalW, height: midY - minY)
         case .bottomHalf:
             return CGRect(x: minX, y: midY, width: totalW, height: maxY - midY)
+        case .leftHalf:
+            return CGRect(x: minX, y: minY, width: midX - minX, height: totalH)
+        case .rightHalf:
+            return CGRect(x: midX, y: minY, width: maxX - midX, height: totalH)
         }
     }
 
