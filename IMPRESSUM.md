@@ -11,7 +11,7 @@
 ## Projektinformationen
 
 - **Projekt:** MacWindow
-- **Aktuelle Version:** 1.3.0
+- **Aktuelle Version:** 1.4.0
 - **Lizenz:** Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)
 
 ## Nutzungsbedingungen

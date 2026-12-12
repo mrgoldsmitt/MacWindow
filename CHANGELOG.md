@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen an **MacWindow** werden in dieser Datei dokumentie
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
 und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.4.0] - 2026-12-12
+
+### Hinzugefügt
+- Toggle **„Beim Anmelden starten“** in *Profil einrichten* ergänzt (macOS Autostart über `SMAppService.mainApp`).
+
 ## [1.3.0] - 2026-12-12
 
 ### Hinzugefügt

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct ProfileWindowView: View {
     @ObservedObject var store: ProfileStore
+    @ObservedObject var launchAtLogin: LaunchAtLoginManager
     let isAccessibilityTrusted: Bool
     let onOpenAccessibilitySettings: () -> Void
     let onClose: () -> Void
@@ -17,7 +18,7 @@ struct ProfileWindowView: View {
                 Divider()
             }
 
-            overlayLabelOptionRow
+            generalSettingsSection
             Divider()
 
             List {
@@ -44,7 +45,10 @@ struct ProfileWindowView: View {
             Divider()
             footerSection
         }
-        .frame(width: 480, height: 560)
+        .frame(width: 480, height: 600)
+        .onAppear {
+            launchAtLogin.refresh()
+        }
     }
 
     private var headerSection: some View {
@@ -91,25 +95,66 @@ struct ProfileWindowView: View {
         .background(Color.orange.opacity(0.10))
     }
 
-    private var overlayLabelOptionRow: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Bezeichnungen in der Leiste anzeigen")
-                    .font(.subheadline.weight(.medium))
-                Text("Wenn deaktiviert, werden die Vorschaubilder größer dargestellt.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+    private var generalSettingsSection: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Beim Anmelden starten")
+                            .font(.subheadline.weight(.medium))
+                        Text("MacWindow automatisch beim Start des Macs öffnen.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Toggle("", isOn: Binding(
+                        get: { launchAtLogin.isEnabled },
+                        set: { launchAtLogin.setEnabled($0) }
+                    ))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                }
+
+                if let statusMessage = launchAtLogin.statusMessage {
+                    HStack(spacing: 8) {
+                        Text(statusMessage)
+                            .font(.caption)
+                            .foregroundStyle(.orange)
+                        Spacer()
+                        if launchAtLogin.requiresApproval {
+                            Button("Anmeldeobjekte öffnen") {
+                                launchAtLogin.openLoginItemsSettings()
+                            }
+                            .controlSize(.mini)
+                        }
+                    }
+                }
             }
-            Spacer()
-            Toggle("", isOn: Binding(
-                get: { store.configuration.showOverlayLabels },
-                set: { store.setShowOverlayLabels($0) }
-            ))
-            .labelsHidden()
-            .toggleStyle(.switch)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+
+            Divider()
+                .padding(.leading, 16)
+
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Bezeichnungen in der Leiste anzeigen")
+                        .font(.subheadline.weight(.medium))
+                    Text("Wenn deaktiviert, werden die Vorschaubilder größer dargestellt.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("", isOn: Binding(
+                    get: { store.configuration.showOverlayLabels },
+                    set: { store.setShowOverlayLabels($0) }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
     }
 
     private var footerSection: some View {

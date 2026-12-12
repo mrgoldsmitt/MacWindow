@@ -6,6 +6,7 @@ import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDelegate {
     private let profileStore = ProfileStore()
+    private let launchAtLogin = LaunchAtLoginManager()
     private let dragMonitor = WindowDragMonitor()
     private let overlayBar = OverlayBarWindow()
     private let snapPreview = SnapPreviewWindow()
@@ -166,8 +167,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDeleg
     // MARK: - Windows
 
     private func showProfileWindow() {
+        launchAtLogin.refresh()
         let contentView = ProfileWindowView(
             store: profileStore,
+            launchAtLogin: launchAtLogin,
             isAccessibilityTrusted: AccessibilityManager.isTrusted(),
             onOpenAccessibilitySettings: { [weak self] in
                 self?.openAccessibilitySettingsAction()
@@ -185,7 +188,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDeleg
         }
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 480, height: 560),
+            contentRect: NSRect(x: 0, y: 0, width: 480, height: 600),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
