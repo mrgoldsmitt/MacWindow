@@ -10,6 +10,7 @@ final class OverlayBarWindow {
     private var tileViews: [OverlayTileView] = []
 
     private var layouts: [WindowLayout] = []
+    private var showLabels: Bool = true
     private(set) var currentScreen: NSScreen?
     private(set) var hoveredLayout: WindowLayout?
 
@@ -47,8 +48,9 @@ final class OverlayBarWindow {
         panel.contentView = visualEffectView
     }
 
-    func show(layouts: [WindowLayout], on screen: NSScreen) {
+    func show(layouts: [WindowLayout], showLabels: Bool, on screen: NSScreen) {
         self.layouts = layouts
+        self.showLabels = showLabels
         self.hoveredLayout = nil
         rebuildTiles(on: screen)
         positionPanel(on: screen)
@@ -165,7 +167,8 @@ final class OverlayBarWindow {
 
             let tile = OverlayTileView(
                 frame: NSRect(x: x, y: y, width: tileWidth, height: tileHeight),
-                layout: layout
+                layout: layout,
+                showLabel: showLabels
             )
             tilesContainer.addSubview(tile)
             tileViews.append(tile)
@@ -215,6 +218,7 @@ final class OverlayBarWindow {
 
 private final class OverlayTileView: NSView {
     let layout: WindowLayout
+    let showLabel: Bool
     var isHighlighted: Bool = false {
         didSet {
             if oldValue != isHighlighted {
@@ -223,8 +227,9 @@ private final class OverlayTileView: NSView {
         }
     }
 
-    init(frame: NSRect, layout: WindowLayout) {
+    init(frame: NSRect, layout: WindowLayout, showLabel: Bool) {
         self.layout = layout
+        self.showLabel = showLabel
         super.init(frame: frame)
         wantsLayer = true
     }
@@ -256,17 +261,27 @@ private final class OverlayTileView: NSView {
             cardPath.stroke()
         }
 
-        // Schematic screen wireframe inside top portion of tile
-        let screenRect = NSRect(x: (bounds.width - 40) / 2.0, y: 7, width: 40, height: 26)
-        let screenPath = NSBezierPath(roundedRect: screenRect, xRadius: 3.5, yRadius: 3.5)
+        // Schematic screen wireframe: larger & centered when labels are hidden
+        let screenWidth: CGFloat = showLabel ? 40 : 54
+        let screenHeight: CGFloat = showLabel ? 26 : 36
+        let screenY: CGFloat = showLabel ? 7 : (bounds.height - screenHeight) / 2.0
+        let screenRect = NSRect(
+            x: (bounds.width - screenWidth) / 2.0,
+            y: screenY,
+            width: screenWidth,
+            height: screenHeight
+        )
+        let screenRadius: CGFloat = showLabel ? 3.5 : 4.5
+        let screenPath = NSBezierPath(roundedRect: screenRect, xRadius: screenRadius, yRadius: screenRadius)
         NSColor.labelColor.withAlphaComponent(isHighlighted ? 0.14 : 0.08).setFill()
         screenPath.fill()
         NSColor.labelColor.withAlphaComponent(isHighlighted ? 0.65 : 0.35).setStroke()
-        screenPath.lineWidth = 1.1
+        screenPath.lineWidth = showLabel ? 1.1 : 1.3
         screenPath.stroke()
 
         // Active window zone
-        let inner = screenRect.insetBy(dx: 2.5, dy: 2.5)
+        let insetAmount: CGFloat = showLabel ? 2.5 : 3.0
+        let inner = screenRect.insetBy(dx: insetAmount, dy: insetAmount)
         let norm = layout.normalizedTopLeftRect
         let zoneRect = NSRect(
             x: inner.minX + norm.origin.x * inner.width,
@@ -274,21 +289,26 @@ private final class OverlayTileView: NSView {
             width: norm.size.width * inner.width,
             height: norm.size.height * inner.height
         )
-        let zonePath = NSBezierPath(roundedRect: zoneRect, xRadius: 1.5, yRadius: 1.5)
+        let zonePath = NSBezierPath(
+            roundedRect: zoneRect,
+            xRadius: showLabel ? 1.5 : 2.0,
+            yRadius: showLabel ? 1.5 : 2.0
+        )
         (isHighlighted ? NSColor.controlAccentColor : NSColor.labelColor.withAlphaComponent(0.72)).setFill()
         zonePath.fill()
 
-        // Short German label at bottom
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.lineBreakMode = .byTruncatingTail
+        if showLabel {
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.alignment = .center
+            paragraph.lineBreakMode = .byTruncatingTail
 
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 9.5, weight: isHighlighted ? .semibold : .medium),
-            .foregroundColor: isHighlighted ? NSColor.labelColor : NSColor.secondaryLabelColor,
-            .paragraphStyle: paragraph
-        ]
-        let labelRect = NSRect(x: 2, y: 38, width: bounds.width - 4, height: 15)
-        NSString(string: layout.shortLabel).draw(in: labelRect, withAttributes: attributes)
+            let attributes: [NSAttributedString.Key: Any] = [
+                .font: NSFont.systemFont(ofSize: 9.5, weight: isHighlighted ? .semibold : .medium),
+                .foregroundColor: isHighlighted ? NSColor.labelColor : NSColor.secondaryLabelColor,
+                .paragraphStyle: paragraph
+            ]
+            let labelRect = NSRect(x: 2, y: 38, width: bounds.width - 4, height: 15)
+            NSString(string: layout.shortLabel).draw(in: labelRect, withAttributes: attributes)
+        }
     }
 }

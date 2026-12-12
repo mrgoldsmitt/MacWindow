@@ -18,8 +18,8 @@ public struct ChangelogEntry: Identifiable, Equatable, Sendable {
 public enum AppMetadata {
     public static let appName = "MacWindow"
     public static let bundleIdentifier = "work.mrgoldsmitt.MacWindow"
-    public static let version = "1.2.0"
-    public static let buildNumber = "3"
+    public static let version = "1.3.0"
+    public static let buildNumber = "4"
     public static let releaseDate = "2026-12-12"
 
     public static let authorName = "Sebastian Schmidt"
@@ -38,6 +38,14 @@ public enum AppMetadata {
     public static let copyrightNotice = "© 2026 Sebastian Schmidt (MrGoldsmitt)"
 
     public static let changelog: [ChangelogEntry] = [
+        ChangelogEntry(
+            version: "1.3.0",
+            date: "2026-12-12",
+            items: [
+                "Neuer Schalter in „Profil einrichten“: „Bezeichnungen in der Leiste anzeigen“ (ein-/ausschaltbar).",
+                "Wenn die Bezeichnungen ausgeblendet sind, werden die Vorschaubilder in der schwebenden Layout-Leiste vergrößert und mittig dargestellt."
+            ]
+        ),
         ChangelogEntry(
             version: "1.2.0",
             date: "2026-12-12",

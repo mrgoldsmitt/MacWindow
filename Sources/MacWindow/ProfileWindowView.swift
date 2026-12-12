@@ -17,6 +17,9 @@ struct ProfileWindowView: View {
                 Divider()
             }
 
+            overlayLabelOptionRow
+            Divider()
+
             List {
                 ForEach(Array(store.configuration.items.enumerated()), id: \.element.id) { index, item in
                     ProfileLayoutRow(
@@ -86,6 +89,27 @@ struct ProfileWindowView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .background(Color.orange.opacity(0.10))
+    }
+
+    private var overlayLabelOptionRow: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Bezeichnungen in der Leiste anzeigen")
+                    .font(.subheadline.weight(.medium))
+                Text("Wenn deaktiviert, werden die Vorschaubilder größer dargestellt.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Toggle("", isOn: Binding(
+                get: { store.configuration.showOverlayLabels },
+                set: { store.setShowOverlayLabels($0) }
+            ))
+            .labelsHidden()
+            .toggleStyle(.switch)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
     }
 
     private var footerSection: some View {

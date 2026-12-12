@@ -281,7 +281,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDeleg
               let screen = NSScreen.screenContainingMouse() else {
             return
         }
-        overlayBar.show(layouts: layouts, on: screen)
+        overlayBar.show(
+            layouts: layouts,
+            showLabels: profileStore.configuration.showOverlayLabels,
+            on: screen
+        )
         updateHover(at: mouseLocation)
     }
 

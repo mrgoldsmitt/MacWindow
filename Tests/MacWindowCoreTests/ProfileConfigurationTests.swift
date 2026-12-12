@@ -66,14 +66,25 @@ final class ProfileConfigurationTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suiteName) }
 
         let store = ProfileStore(userDefaults: defaults)
+        XCTAssertTrue(store.configuration.showOverlayLabels)
         store.setEnabled(false, for: .fullScreen)
         store.moveUp(.bottomHalf)
+        store.setShowOverlayLabels(false)
 
         let reloaded = ProfileStore(userDefaults: defaults)
         XCTAssertEqual(reloaded.configuration, store.configuration)
         XCTAssertFalse(reloaded.configuration.enabledLayouts.contains(.fullScreen))
+        XCTAssertFalse(reloaded.configuration.showOverlayLabels)
 
         reloaded.resetToDefaults()
         XCTAssertEqual(reloaded.configuration, .defaultProfile)
+        XCTAssertTrue(reloaded.configuration.showOverlayLabels)
+    }
+
+    func testLegacyProfileWithoutShowOverlayLabelsDefaultsToTrue() throws {
+        let raw = ["items": [["layout": "leftThird", "isEnabled": true]]]
+        let data = try JSONSerialization.data(withJSONObject: raw)
+        let decoded = try JSONDecoder().decode(ProfileConfiguration.self, from: data)
+        XCTAssertTrue(decoded.showOverlayLabels)
     }
 }

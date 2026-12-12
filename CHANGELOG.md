@@ -4,6 +4,11 @@ Alle wesentlichen Änderungen an **MacWindow** werden in dieser Datei dokumentie
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
 und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.3.0] - 2026-12-12
+
+### Hinzugefügt
+- Toggle **„Bezeichnungen in der Leiste anzeigen“** in *Profil einrichten* ergänzt. Bei deaktivierter Option blendet die schwebende Layout-Leiste die Textbezeichnungen aus und stellt die Vorschaubilder entsprechend größer und zentriert dar.
+
 ## [1.2.0] - 2026-12-12
 
 ### Behoben & Verbessert

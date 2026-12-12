@@ -14,17 +14,20 @@ public struct ProfileItem: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// The single profile storing layout ordering and visibility.
+/// The single profile storing layout ordering, visibility, and overlay label preference.
 public struct ProfileConfiguration: Codable, Equatable, Sendable {
     public var items: [ProfileItem]
+    public var showOverlayLabels: Bool
 
-    public init(items: [ProfileItem]) {
+    public init(items: [ProfileItem], showOverlayLabels: Bool = true) {
         self.items = Self.normalized(items)
+        self.showOverlayLabels = showOverlayLabels
     }
 
     public static var defaultProfile: ProfileConfiguration {
         ProfileConfiguration(
-            items: WindowLayout.defaultOrder.map { ProfileItem(layout: $0, isEnabled: true) }
+            items: WindowLayout.defaultOrder.map { ProfileItem(layout: $0, isEnabled: true) },
+            showOverlayLabels: true
         )
     }
 
@@ -32,6 +35,7 @@ public struct ProfileConfiguration: Codable, Equatable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let decoded = try container.decode([ProfileItem].self, forKey: .items)
         self.items = Self.normalized(decoded)
+        self.showOverlayLabels = try container.decodeIfPresent(Bool.self, forKey: .showOverlayLabels) ?? true
     }
 
     /// Ordered list of layouts currently enabled in the profile.
@@ -146,6 +150,13 @@ public final class ProfileStore: ObservableObject {
     public func moveDown(_ layout: WindowLayout) {
         var copy = configuration
         copy.moveDown(layout)
+        configuration = copy
+    }
+
+    public func setShowOverlayLabels(_ show: Bool) {
+        guard configuration.showOverlayLabels != show else { return }
+        var copy = configuration
+        copy.showOverlayLabels = show
         configuration = copy
     }
 
