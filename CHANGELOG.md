@@ -4,6 +4,12 @@ Alle wesentlichen Änderungen an **MacWindow** werden in dieser Datei dokumentie
 Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
 und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [1.2.0] - 2026-12-12
+
+### Behoben & Verbessert
+- **Drag-&-Drop-Leiste am oberen Rand:** Fensterziehen wird nun über `NSWindow.windowNumber(at:)`, `CGWindowListCopyWindowInfo` und `.defaultTap` `CGEventTap` inkl. aktivem Polling zuverlässig erkannt; die Leiste dockt bündig unter der Menüleiste an (inkl. Trefferzone bis zur oberen Bildschirmkante).
+- **Überlappungsfreie Ausrichtung auf Multi-Monitor-Setups & Office/Electron-Apps:** Menüleisten-Abzug auf Zweitmonitoren korrigiert sowie 2-Pass-Verifikation und Mindestgrößen-Ausrichtung ergänzt, damit Fenster ohne Überlappung sauber aneinandergrenzen.
+
 ## [1.1.0] - 2026-12-12
 
 ### Hinzugefügt

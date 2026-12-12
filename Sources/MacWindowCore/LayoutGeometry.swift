@@ -109,6 +109,60 @@ public enum LayoutGeometry {
         return accessibilityToAppKit(axRect, primaryScreenHeight: metrics.primaryScreenHeight)
     }
 
+    /// Computes an effective visible frame that always accounts for the top menu bar on secondary
+    /// displays when "Displays have separate Spaces" is active (macOS occasionally omits menu bar
+    /// height from `NSScreen.visibleFrame` on secondary displays).
+    public static func effectiveVisibleFrame(
+        frame: CGRect,
+        visibleFrame: CGRect,
+        primaryMenuBarHeight: CGFloat,
+        screensHaveSeparateSpaces: Bool
+    ) -> CGRect {
+        guard screensHaveSeparateSpaces,
+              primaryMenuBarHeight > 0,
+              (frame.maxY - visibleFrame.maxY) < 1.0 else {
+            return visibleFrame
+        }
+        return CGRect(
+            x: visibleFrame.origin.x,
+            y: visibleFrame.origin.y,
+            width: visibleFrame.size.width,
+            height: max(0, visibleFrame.size.height - primaryMenuBarHeight)
+        )
+    }
+
+    /// Adjusts a window's target AX origin when the target app enforces a minimum width or height
+    /// larger than the requested layout size so right/bottom-anchored windows never spill off-screen.
+    public static func adjustedOriginForMinimumSize(
+        layout: WindowLayout,
+        targetFrame: CGRect,
+        actualSize: CGSize,
+        screenAXVisibleFrame: CGRect
+    ) -> CGPoint {
+        var x = targetFrame.origin.x
+        var y = targetFrame.origin.y
+
+        if actualSize.width > targetFrame.width + 1.0 {
+            switch layout {
+            case .rightThird, .rightHalf, .topRight, .bottomRight:
+                x = max(screenAXVisibleFrame.minX, screenAXVisibleFrame.maxX - actualSize.width)
+            default:
+                x = max(screenAXVisibleFrame.minX, min(x, screenAXVisibleFrame.maxX - actualSize.width))
+            }
+        }
+
+        if actualSize.height > targetFrame.height + 1.0 {
+            switch layout {
+            case .bottomHalf, .bottomLeft, .bottomRight:
+                y = max(screenAXVisibleFrame.minY, screenAXVisibleFrame.maxY - actualSize.height)
+            default:
+                y = max(screenAXVisibleFrame.minY, min(y, screenAXVisibleFrame.maxY - actualSize.height))
+            }
+        }
+
+        return CGPoint(x: round(x), y: round(y))
+    }
+
     /// Plans a safe sequence of AX position and size mutations so windows moving across displays
     /// or constrained by macOS screen-edge clamping always end at the target rect.
     public static func planResizeSteps(

@@ -8,11 +8,27 @@ extension NSScreen {
         NSScreen.screens.first?.frame.height ?? 0
     }
 
+    /// Menu bar height inferred from the primary display.
+    static var primaryMenuBarHeight: CGFloat {
+        guard let primary = NSScreen.screens.first else { return 0 }
+        return max(0, primary.frame.maxY - primary.visibleFrame.maxY)
+    }
+
+    /// Visible frame adjusted for secondary-display menu bars when Spaces are separate.
+    var effectiveVisibleFrame: CGRect {
+        LayoutGeometry.effectiveVisibleFrame(
+            frame: frame,
+            visibleFrame: visibleFrame,
+            primaryMenuBarHeight: Self.primaryMenuBarHeight,
+            screensHaveSeparateSpaces: NSScreen.screensHaveSeparateSpaces
+        )
+    }
+
     /// Snapshot of screen dimensions in AppKit coordinates alongside the primary screen height.
     var metrics: ScreenMetrics {
         ScreenMetrics(
             frame: frame,
-            visibleFrame: visibleFrame,
+            visibleFrame: effectiveVisibleFrame,
             primaryScreenHeight: Self.primaryScreenHeight
         )
     }

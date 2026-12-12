@@ -15,7 +15,7 @@ final class SnapPreviewWindow {
             backing: .buffered,
             defer: false
         )
-        panel.level = NSWindow.Level(rawValue: 24)
+        panel.level = NSWindow.Level(rawValue: 25)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = false

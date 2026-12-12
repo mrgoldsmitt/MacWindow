@@ -18,8 +18,8 @@ public struct ChangelogEntry: Identifiable, Equatable, Sendable {
 public enum AppMetadata {
     public static let appName = "MacWindow"
     public static let bundleIdentifier = "work.mrgoldsmitt.MacWindow"
-    public static let version = "1.1.0"
-    public static let buildNumber = "2"
+    public static let version = "1.2.0"
+    public static let buildNumber = "3"
     public static let releaseDate = "2026-12-12"
 
     public static let authorName = "Sebastian Schmidt"
@@ -38,6 +38,15 @@ public enum AppMetadata {
     public static let copyrightNotice = "© 2026 Sebastian Schmidt (MrGoldsmitt)"
 
     public static let changelog: [ChangelogEntry] = [
+        ChangelogEntry(
+            version: "1.2.0",
+            date: "2026-12-12",
+            items: [
+                "Drag-Erkennung grundlegend verbessert: Live-Erkennung gezogener Fenster über CGWindowList + passives/aktives Event-Tap und Maus-Polling wie bei Mosaic.",
+                "Schwebende Layout-Leiste schließt nun direkt am oberen Bildschirmrand unter der Menüleiste an (inkl. Fitts's-Law-Trefferzone bis ganz oben).",
+                "Multi-Monitor-Überlappungen behoben: Menüleisten-Höhe wird auch auf Zweitmonitoren exakt berücksichtigt; zweiter Verifikationsschritt + Mindestgrößen-Korrektur verhindert Überlappungen bei Apps wie Microsoft Word."
+            ]
+        ),
         ChangelogEntry(
             version: "1.1.0",
             date: "2026-12-12",

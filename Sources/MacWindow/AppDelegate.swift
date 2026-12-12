@@ -256,10 +256,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDeleg
 
     private func refreshTrustStatus() {
         let trusted = AccessibilityManager.isTrusted()
-        if trusted && !dragMonitor.isMonitoring {
-            dragMonitor.start()
-        } else if trusted && dragMonitor.isMonitoring {
-            // Keep monitoring active
+        if trusted && (!dragMonitor.isMonitoring || !dragMonitor.isUsingEventTap) {
+            dragMonitor.restart()
         }
         if trusted != lastTrustedState {
             lastTrustedState = trusted
@@ -274,8 +272,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDeleg
 
     func windowDragMonitor(
         _ monitor: WindowDragMonitor,
-        didStartDragging window: AXUIElement,
-        app: AXUIElement,
+        didStartDragging windowID: CGWindowID,
+        ownerPID: pid_t,
         mouseLocation: NSPoint
     ) {
         let layouts = profileStore.configuration.enabledLayouts
@@ -296,8 +294,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDeleg
 
     func windowDragMonitor(
         _ monitor: WindowDragMonitor,
-        didEndDragging window: AXUIElement,
-        app: AXUIElement,
+        didEndDragging windowID: CGWindowID,
+        ownerPID: pid_t,
+        lastKnownCGFrame: CGRect?,
         mouseLocation: NSPoint
     ) {
         let chosenLayout = overlayBar.updateHover(mouseLocation: mouseLocation)
@@ -306,10 +305,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WindowDragMonitorDeleg
         overlayBar.hide()
         snapPreview.hide()
 
-        if let layout = chosenLayout, let screen = targetScreen {
-            // Short commit delay allows the dragged app to finalize its own drag session before AX resize.
-            resizeService.apply(layout: layout, to: window, app: app, on: screen, delay: 0.08)
+        guard let layout = chosenLayout,
+              let screen = targetScreen,
+              let target = AccessibilityManager.windowElement(forPID: ownerPID, matchingCGFrame: lastKnownCGFrame) else {
+            return
         }
+
+        // Short commit delay allows the dragged app to finalize its own drag session before AX resize.
+        resizeService.apply(layout: layout, to: target.window, app: target.app, on: screen, delay: 0.08)
     }
 
     private func updateHover(at mouseLocation: NSPoint) {

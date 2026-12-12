@@ -1,7 +1,8 @@
 import AppKit
 import MacWindowCore
 
-/// Non-activating frosted-glass floating layout bar shown at the top of the screen during window drags.
+/// Non-activating docked frosted-glass layout bar attached cleanly to the top edge (below menu bar)
+/// during window drags, matching Mosaic's `PanelViewModeDocked`.
 final class OverlayBarWindow {
     private let panel: NSPanel
     private let visualEffectView: NSVisualEffectView
@@ -12,21 +13,21 @@ final class OverlayBarWindow {
     private(set) var currentScreen: NSScreen?
     private(set) var hoveredLayout: WindowLayout?
 
-    private let tileWidth: CGFloat = 76
-    private let tileHeight: CGFloat = 60
-    private let tileSpacing: CGFloat = 8
-    private let containerPaddingX: CGFloat = 14
-    private let containerPaddingY: CGFloat = 10
+    private let tileWidth: CGFloat = 72
+    private let tileHeight: CGFloat = 58
+    private let tileSpacing: CGFloat = 6
+    private let containerPaddingX: CGFloat = 12
+    private let containerPaddingY: CGFloat = 8
 
     init() {
         panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 600, height: 80),
+            contentRect: NSRect(x: 0, y: 0, width: 600, height: 74),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
-        // Match Mosaic's elevated overlay level (25) so the bar sits above normal windows and docks cleanly.
-        panel.level = NSWindow.Level(rawValue: 25)
+        // Sit just above standard menu bar level (25) so the docked drawer is always visible during drags.
+        panel.level = NSWindow.Level(rawValue: 26)
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.hasShadow = true
@@ -34,15 +35,11 @@ final class OverlayBarWindow {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
         panel.alphaValue = 0
 
-        visualEffectView = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 600, height: 80))
+        visualEffectView = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 600, height: 74))
         visualEffectView.material = .hudWindow
         visualEffectView.blendingMode = .behindWindow
         visualEffectView.state = .active
         visualEffectView.wantsLayer = true
-        visualEffectView.layer?.cornerRadius = 16
-        visualEffectView.layer?.masksToBounds = true
-        visualEffectView.layer?.borderWidth = 1
-        visualEffectView.layer?.borderColor = NSColor.separatorColor.withAlphaComponent(0.35).cgColor
         visualEffectView.autoresizingMask = [.width, .height]
 
         tilesContainer.autoresizingMask = [.width, .height]
@@ -71,27 +68,35 @@ final class OverlayBarWindow {
     }
 
     /// Hit-tests `mouseLocation` (AppKit global coordinates) against all visible layout tiles.
+    /// Includes Fitts's-Law infinite top-edge reachability all the way to `screen.frame.maxY`.
     func updateHover(mouseLocation: NSPoint) -> WindowLayout? {
         guard panel.isVisible else {
             hoveredLayout = nil
             return nil
         }
 
-        // Generous vertical tolerance around the bar makes dropping effortless.
-        let panelHitRect = panel.frame.insetBy(dx: -8, dy: -14)
-        guard panelHitRect.contains(mouseLocation) else {
+        let topBound = max(panel.frame.maxY + 12, (currentScreen?.frame.maxY ?? panel.frame.maxY) + 4)
+        let minHitX = panel.frame.minX - 8
+        let maxHitX = panel.frame.maxX + 8
+        let minHitY = panel.frame.minY - 16
+
+        guard mouseLocation.x >= minHitX,
+              mouseLocation.x <= maxHitX,
+              mouseLocation.y >= minHitY,
+              mouseLocation.y <= topBound else {
             setHovered(nil)
             return nil
         }
 
-        let localPoint = NSPoint(
-            x: mouseLocation.x - panel.frame.origin.x,
-            y: mouseLocation.y - panel.frame.origin.y
-        )
+        let localX = mouseLocation.x - panel.frame.origin.x
+        let rawLocalY = mouseLocation.y - panel.frame.origin.y
+        // Clamp cursor positions above the docked bar (inside menu bar) into the top tile row.
+        let clampedLocalY = min(rawLocalY, panel.frame.height - containerPaddingY - 1)
+        let localPoint = NSPoint(x: localX, y: clampedLocalY)
 
         var matched: WindowLayout?
         for tile in tileViews {
-            let expanded = tile.frame.insetBy(dx: -tileSpacing / 2.0, dy: -14)
+            let expanded = tile.frame.insetBy(dx: -tileSpacing / 2.0, dy: -16)
             if expanded.contains(localPoint) {
                 matched = tile.layout
                 break
@@ -134,7 +139,7 @@ final class OverlayBarWindow {
 
         guard !layouts.isEmpty else { return }
 
-        let maxPanelWidth = max(320, screen.visibleFrame.width - 40)
+        let maxPanelWidth = max(320, screen.effectiveVisibleFrame.width - 32)
         let maxColumnsPerRow = max(
             1,
             Int((maxPanelWidth - 2 * containerPaddingX + tileSpacing) / (tileWidth + tileSpacing))
@@ -148,6 +153,7 @@ final class OverlayBarWindow {
         panel.setContentSize(NSSize(width: panelWidth, height: panelHeight))
         visualEffectView.frame = NSRect(x: 0, y: 0, width: panelWidth, height: panelHeight)
         tilesContainer.frame = visualEffectView.bounds
+        applyDockedMask(width: panelWidth, height: panelHeight)
 
         for (index, layout) in layouts.enumerated() {
             let row = index / columns
@@ -167,11 +173,43 @@ final class OverlayBarWindow {
     }
 
     private func positionPanel(on screen: NSScreen) {
-        let visible = screen.visibleFrame
+        let visible = screen.effectiveVisibleFrame
         let size = panel.frame.size
         let x = visible.midX - size.width / 2.0
-        let y = visible.maxY - size.height - 12.0
+        // Dock flush against the top of the usable screen area (directly beneath the menu bar).
+        let y = visible.maxY - size.height
         panel.setFrameOrigin(NSPoint(x: round(x), y: round(y)))
+    }
+
+    /// Rounds only the bottom corners (`radius = 16`) so the top edge sits flush beneath the menu bar.
+    private func applyDockedMask(width: CGFloat, height: CGFloat) {
+        let radius: CGFloat = 16
+        let path = CGMutablePath()
+        // In non-flipped CALayer coordinates: y = 0 is bottom, y = height is top.
+        path.move(to: CGPoint(x: 0, y: height))
+        path.addLine(to: CGPoint(x: width, y: height))
+        path.addLine(to: CGPoint(x: width, y: radius))
+        path.addArc(
+            center: CGPoint(x: width - radius, y: radius),
+            radius: radius,
+            startAngle: 0,
+            endAngle: -.pi / 2,
+            clockwise: true
+        )
+        path.addLine(to: CGPoint(x: radius, y: 0))
+        path.addArc(
+            center: CGPoint(x: radius, y: radius),
+            radius: radius,
+            startAngle: -.pi / 2,
+            endAngle: -.pi,
+            clockwise: true
+        )
+        path.closeSubpath()
+
+        let maskLayer = CAShapeLayer()
+        maskLayer.path = path
+        visualEffectView.layer?.cornerRadius = 0
+        visualEffectView.layer?.mask = maskLayer
     }
 }
 
@@ -205,7 +243,7 @@ private final class OverlayTileView: NSView {
         let cardPath = NSBezierPath(roundedRect: cardRect, xRadius: 10, yRadius: 10)
 
         if isHighlighted {
-            NSColor.controlAccentColor.withAlphaComponent(0.28).setFill()
+            NSColor.controlAccentColor.withAlphaComponent(0.30).setFill()
             cardPath.fill()
             NSColor.controlAccentColor.withAlphaComponent(0.95).setStroke()
             cardPath.lineWidth = 2.0
@@ -219,7 +257,7 @@ private final class OverlayTileView: NSView {
         }
 
         // Schematic screen wireframe inside top portion of tile
-        let screenRect = NSRect(x: (bounds.width - 42) / 2.0, y: 8, width: 42, height: 28)
+        let screenRect = NSRect(x: (bounds.width - 40) / 2.0, y: 7, width: 40, height: 26)
         let screenPath = NSBezierPath(roundedRect: screenRect, xRadius: 3.5, yRadius: 3.5)
         NSColor.labelColor.withAlphaComponent(isHighlighted ? 0.14 : 0.08).setFill()
         screenPath.fill()
@@ -246,11 +284,11 @@ private final class OverlayTileView: NSView {
         paragraph.lineBreakMode = .byTruncatingTail
 
         let attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 10, weight: isHighlighted ? .semibold : .medium),
+            .font: NSFont.systemFont(ofSize: 9.5, weight: isHighlighted ? .semibold : .medium),
             .foregroundColor: isHighlighted ? NSColor.labelColor : NSColor.secondaryLabelColor,
             .paragraphStyle: paragraph
         ]
-        let labelRect = NSRect(x: 3, y: 40, width: bounds.width - 6, height: 15)
+        let labelRect = NSRect(x: 2, y: 38, width: bounds.width - 4, height: 15)
         NSString(string: layout.shortLabel).draw(in: labelRect, withAttributes: attributes)
     }
 }

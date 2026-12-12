@@ -1,14 +1,21 @@
 import AppKit
 import ApplicationServices
+import CoreGraphics
 import Foundation
 
-/// Wrapper around macOS Accessibility (`AXUIElement`) queries and mutations.
+/// Wrapper around macOS Accessibility (`AXUIElement`) and CoreGraphics window queries/mutations.
 enum AccessibilityManager {
     struct TargetWindow {
         let window: AXUIElement
         let app: AXUIElement
         let pid: pid_t
         let frame: CGRect
+    }
+
+    struct LiveWindowInfo {
+        let bounds: CGRect
+        let ownerPID: pid_t
+        let layer: Int
     }
 
     /// Returns true if the process is currently granted Accessibility access.
@@ -29,6 +36,69 @@ enum AccessibilityManager {
         NSWorkspace.shared.open(url)
     }
 
+    /// Performs an O(1) WindowServer query for live window bounds, owner PID, and layer by `CGWindowID`.
+    static func liveWindowBounds(for windowID: CGWindowID) -> LiveWindowInfo? {
+        guard windowID != 0,
+              let infoList = CGWindowListCopyWindowInfo([.optionIncludingWindow], windowID) as? [[String: Any]],
+              let info = infoList.first,
+              let boundsDict = info[kCGWindowBounds as String] as? [String: Any],
+              let rect = CGRect(dictionaryRepresentation: boundsDict as CFDictionary),
+              let pidNumber = info[kCGWindowOwnerPID as String] as? NSNumber,
+              let layerNumber = info[kCGWindowLayer as String] as? NSNumber else {
+            return nil
+        }
+
+        return LiveWindowInfo(
+            bounds: rect,
+            ownerPID: pid_t(pidNumber.int32Value),
+            layer: layerNumber.intValue
+        )
+    }
+
+    /// Resolves the best matching `AXUIElement` window for `pid` given an optional `cgFrame`,
+    /// falling back to `kAXFocusedWindowAttribute` / `kAXMainWindowAttribute`.
+    static func windowElement(forPID pid: pid_t, matchingCGFrame cgFrame: CGRect?) -> TargetWindow? {
+        let appElement = AXUIElementCreateApplication(pid)
+
+        if let cgFrame {
+            var windowsRef: CFTypeRef?
+            if AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &windowsRef) == .success,
+               let axWindows = windowsRef as? [AXUIElement] {
+                var bestMatch: (window: AXUIElement, frame: CGRect, distance: CGFloat)?
+
+                for candidate in axWindows {
+                    guard isManageableWindow(candidate),
+                          let candidateFrame = frame(of: candidate),
+                          candidateFrame.width >= 50,
+                          candidateFrame.height >= 24 else {
+                        continue
+                    }
+
+                    let distance =
+                        abs(candidateFrame.origin.x - cgFrame.origin.x) +
+                        abs(candidateFrame.origin.y - cgFrame.origin.y) +
+                        abs(candidateFrame.size.width - cgFrame.size.width) +
+                        abs(candidateFrame.size.height - cgFrame.size.height)
+
+                    if bestMatch == nil || distance < bestMatch!.distance {
+                        bestMatch = (candidate, candidateFrame, distance)
+                    }
+                }
+
+                if let bestMatch {
+                    return TargetWindow(
+                        window: bestMatch.window,
+                        app: appElement,
+                        pid: pid,
+                        frame: bestMatch.frame
+                    )
+                }
+            }
+        }
+
+        return focusedWindowForApp(appElement, pid: pid)
+    }
+
     /// Resolves the active external window (ignoring MacWindow's own PID).
     static func focusedWindow(excludingPID: pid_t, fallbackPID: pid_t?) -> TargetWindow? {
         let candidatePID: pid_t?
@@ -44,6 +114,10 @@ enum AccessibilityManager {
         }
 
         let appElement = AXUIElementCreateApplication(pid)
+        return focusedWindowForApp(appElement, pid: pid)
+    }
+
+    private static func focusedWindowForApp(_ appElement: AXUIElement, pid: pid_t) -> TargetWindow? {
         var focusedValue: CFTypeRef?
         let result = AXUIElementCopyAttributeValue(
             appElement,
@@ -57,7 +131,6 @@ enum AccessibilityManager {
            CFGetTypeID(value) == AXUIElementGetTypeID() {
             windowElement = unsafeBitCast(value, to: AXUIElement.self)
         } else {
-            // Fallback: check kAXMainWindowAttribute if kAXFocusedWindowAttribute is unavailable.
             var mainValue: CFTypeRef?
             let mainResult = AXUIElementCopyAttributeValue(
                 appElement,

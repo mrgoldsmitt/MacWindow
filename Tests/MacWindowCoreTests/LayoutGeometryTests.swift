@@ -231,4 +231,55 @@ final class LayoutGeometryTests: XCTestCase {
             ]
         )
     }
+
+    func testEffectiveVisibleFrameSubtractsMenuBarOnSecondaryDisplayWithSeparateSpaces() {
+        let frame = CGRect(x: -4640, y: 187, width: 3440, height: 1440)
+        // Secondary display where macOS reported visibleFrame == frame despite separate Spaces
+        let rawVisible = frame
+        let effective = LayoutGeometry.effectiveVisibleFrame(
+            frame: frame,
+            visibleFrame: rawVisible,
+            primaryMenuBarHeight: 30,
+            screensHaveSeparateSpaces: true
+        )
+        XCTAssertEqual(effective, CGRect(x: -4640, y: 187, width: 3440, height: 1410))
+
+        // Verify topHalf + bottomHalf stay strictly below menu bar (y = -697) and do not overlap
+        let metrics = ScreenMetrics(frame: frame, visibleFrame: effective, primaryScreenHeight: 900)
+        let top = LayoutGeometry.targetAccessibilityRect(for: .topHalf, on: metrics)
+        let bottom = LayoutGeometry.targetAccessibilityRect(for: .bottomHalf, on: metrics)
+        XCTAssertEqual(top.minY, -697)
+        XCTAssertEqual(top.maxY, bottom.minY)
+        XCTAssertFalse(top.intersects(bottom))
+    }
+
+    func testAdjustedOriginForMinimumSizePreventsOverflowOnRightAndBottomLayouts() {
+        let screenAX = CGRect(x: -4640, y: -697, width: 3440, height: 1410)
+        let metrics = ScreenMetrics(
+            frame: CGRect(x: -4640, y: 187, width: 3440, height: 1440),
+            visibleFrame: CGRect(x: -4640, y: 187, width: 3440, height: 1410),
+            primaryScreenHeight: 900
+        )
+
+        let rightThird = LayoutGeometry.targetAccessibilityRect(for: .rightThird, on: metrics)
+        // App enforces a minimum width of 1300px (larger than 3440/3 = 1147px)
+        let clampedRight = LayoutGeometry.adjustedOriginForMinimumSize(
+            layout: .rightThird,
+            targetFrame: rightThird,
+            actualSize: CGSize(width: 1300, height: 1410),
+            screenAXVisibleFrame: screenAX
+        )
+        XCTAssertEqual(clampedRight.x + 1300, screenAX.maxX)
+        XCTAssertEqual(clampedRight.y, screenAX.minY)
+
+        let bottomRight = LayoutGeometry.targetAccessibilityRect(for: .bottomRight, on: metrics)
+        let clampedBottomRight = LayoutGeometry.adjustedOriginForMinimumSize(
+            layout: .bottomRight,
+            targetFrame: bottomRight,
+            actualSize: CGSize(width: 1800, height: 800),
+            screenAXVisibleFrame: screenAX
+        )
+        XCTAssertEqual(clampedBottomRight.x + 1800, screenAX.maxX)
+        XCTAssertEqual(clampedBottomRight.y + 800, screenAX.maxY)
+    }
 }

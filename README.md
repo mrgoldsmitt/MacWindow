@@ -2,7 +2,7 @@
 
 Schlichtes, natives Fenster-Management für macOS in Swift — mit nahtlos aneinander angrenzenden Fenstern (ohne Abstand und ohne Überlappung) sowie genau einem konfigurierbaren Profil.
 
-**Version:** `1.1.0` · **Autor:** Sebastian Schmidt ([MrGoldsmitt](https://mrgoldsmitt.work)) · **Lizenz:** CC BY-NC 4.0
+**Version:** `1.2.0` · **Autor:** Sebastian Schmidt ([MrGoldsmitt](https://mrgoldsmitt.work)) · **Lizenz:** CC BY-NC 4.0
 
 ---
 
@@ -34,7 +34,7 @@ Schlichtes, natives Fenster-Management für macOS in Swift — mit nahtlos anein
 
 ## Installation (DMG)
 
-1. Lade die aktuelle `MacWindow-1.1.0.dmg` aus den [GitHub Releases](https://github.com/mrgoldsmitt/MacWindow/releases) herunter.
+1. Lade die aktuelle `MacWindow-1.2.0.dmg` aus den [GitHub Releases](https://github.com/mrgoldsmitt/MacWindow/releases) herunter.
 2. Öffne die `.dmg`-Datei und ziehe **MacWindow.app** in den Ordner **Programme** (`/Applications`).
 3. Starte **MacWindow** (beim ersten Start ggf. über Rechtsklick → *Öffnen*, falls macOS auf das unsignierte Ad-hoc-Build hinweist).
 4. Erteile einmalig die macOS-Berechtigung unter:
@@ -50,7 +50,7 @@ Voraussetzung: macOS 13+ und Xcode / Swift Command Line Tools (`swift` 5.9+).
 # Tests ausführen
 swift test
 
-# Native .app und .dmg erstellen (Ergebnis in build/MacWindow.app und dist/MacWindow-1.1.0.dmg)
+# Native .app und .dmg erstellen (Ergebnis in build/MacWindow.app und dist/MacWindow-1.2.0.dmg)
 ./scripts/build_dmg.sh
 ```
 
@@ -58,7 +58,7 @@ swift test
 
 ## Version & Changelog
 
-- Aktuelle Version: [`VERSION`](VERSION) (`1.1.0`)
+- Aktuelle Version: [`VERSION`](VERSION) (`1.2.0`)
 - Änderungshistorie: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Autor & Impressum
