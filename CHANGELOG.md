@@ -1,0 +1,21 @@
+# Changelog
+
+Alle wesentlichen Änderungen an **MacWindow** werden in dieser Datei dokumentiert.
+Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
+und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
+
+## [1.0.0] - 2026-12-12
+
+### Hinzugefügt
+- Native macOS-Menüleisten-App (`LSUIElement`) in Swift (AppKit, SwiftUI, ApplicationServices, CoreGraphics).
+- Ein konfigurierbares Profil mit allen 10 nahtlos aneinander angrenzenden Fenster-Layouts (0 px Abstand, 0 px Überlappung):
+  - **Linkes Drittel**, **Mittleres Drittel**, **Rechtes Drittel** (3 gleiche vertikale Teile)
+  - **Links oben**, **Rechts oben**, **Links unten**, **Rechts unten** (4 Quadranten)
+  - **Ganzer Bildschirm**
+  - **Obere Hälfte**, **Untere Hälfte**
+- Automatische Drag-Erkennung beim Verschieben von Fenstern mit schwebender Layout-Leiste und Live-Zielvorschau.
+- Direkte Layout-Auswahl über das Menüleisten-Symbol für das aktive Fenster.
+- Profil-Editor zum Ein-/Ausschalten und Umsortieren der Layouts sowie Zurücksetzen auf Standard.
+- Vollständige Multi-Monitor-Unterstützung inklusive mehrstufiger Positionierungs-/Größenanpassung für Apps mit Größenbeschränkungen.
+- Integrierte Ansicht für Version, Changelog, Autor und Impressum sowie Lizenzhinweise (CC BY-NC 4.0).
+- Native Build- und DMG-Paketierungsskripte (`scripts/build_app.sh`, `scripts/build_dmg.sh`).
